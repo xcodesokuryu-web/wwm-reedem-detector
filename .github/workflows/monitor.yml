@@ -1,16 +1,22 @@
-name: WWM Redeem Monitor
+name: WWM Auto Monitor
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "*/30 * * * *"
 
+permissions:
+  contents: write
+
 jobs:
   monitor:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -20,5 +26,13 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Run monitor
+      - name: Scan WWM
         run: python monitor.py
+
+      - name: Save detected codes
+        run: |
+          git config user.name "WWM Bot"
+          git config user.email "wwm-bot@users.noreply.github.com"
+          git add codes.json
+          git diff --cached --quiet || git commit -m "Update WWM redeem codes"
+          git push
