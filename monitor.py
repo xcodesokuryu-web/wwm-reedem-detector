@@ -21,13 +21,7 @@ def main():
     if not webhook:
         raise RuntimeError("Discord webhook tidak ditemukan")
 
-    test = requests.post(
-        webhook,
-        json={"content": "🟢 WWM BOT TEST: Discord terhubung!"},
-        timeout=20
-    )
-    test.raise_for_status()
-    print("Discord test sent!")
+   
 
     pages = [BASE]
     soup = get_page(BASE)
