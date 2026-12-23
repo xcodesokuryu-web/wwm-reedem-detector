@@ -1,4 +1,4 @@
-name: Build WWM Redeem APK
+name: Build WWM Redeem APK2
 
 'on':
   workflow_dispatch:
