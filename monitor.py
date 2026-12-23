@@ -48,7 +48,7 @@ def main():
     found = set()
 
     
-        pattern = re.compile(
+    pattern = re.compile(
         r"\b[A-Z0-9]{8,16}\b"
     )
 
