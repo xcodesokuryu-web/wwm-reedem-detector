@@ -16,14 +16,19 @@ def get_page(url):
     return BeautifulSoup(response.text, "html.parser")
 
 def main():
-        webhook = os.getenv("DISCORD_WEBHOOK")
-    response = requests.post(
+    webhook = os.getenv("DISCORD_WEBHOOK")
+
+    if not webhook:
+        raise RuntimeError("Discord webhook tidak ditemukan")
+
+    test = requests.post(
         webhook,
-        json={"content": "🟢 WWM BOT TEST: Discord berhasil terhubung!"},
+        json={"content": "🟢 WWM BOT TEST: Discord terhubung!"},
         timeout=20
     )
-    response.raise_for_status()
+    test.raise_for_status()
     print("Discord test sent!")
+
     pages = [BASE]
     soup = get_page(BASE)
 
@@ -70,11 +75,6 @@ def main():
         print("NEW WWM CODE:", code)
 
     if new_codes:
-        webhook = os.getenv("DISCORD_WEBHOOK")
-
-        if not webhook:
-            raise RuntimeError("Discord webhook belum terhubung!")
-
         message = (
             "🎁 **WWM REDEEM CODE TERBARU!**\n\n"
             + "\n".join(f"🎟️ `{code}`" for code in sorted(new_codes))
