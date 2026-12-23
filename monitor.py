@@ -57,17 +57,16 @@ def main():
             page = get_page(url)
             content = page.get_text(" ", strip=True)
 
-           matches = pattern.findall(content)
+            matches = pattern.findall(content)
 
-for code in matches:
-    if any(char.isdigit() for char in code) and any(char.isalpha() for char in code):
-        found.add(code.upper())
+            for code in matches:
+                if any(char.isdigit() for char in code) and any(char.isalpha() for char in code):
+                    found.add(code.upper())
 
             print("Checked:", url)
 
         except Exception as error:
             print("Failed:", url, error)
-
     try:
         with open(FILE, "r", encoding="utf-8") as file:
             old = json.load(file)
