@@ -28,6 +28,8 @@ jobs:
 
       - name: Scan WWM
         run: python monitor.py
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
 
       - name: Save detected codes
         run: |
