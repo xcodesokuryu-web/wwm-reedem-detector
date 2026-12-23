@@ -16,6 +16,14 @@ def get_page(url):
     return BeautifulSoup(response.text, "html.parser")
 
 def main():
+        webhook = os.getenv("DISCORD_WEBHOOK")
+    response = requests.post(
+        webhook,
+        json={"content": "🟢 WWM BOT TEST: Discord berhasil terhubung!"},
+        timeout=20
+    )
+    response.raise_for_status()
+    print("Discord test sent!")
     pages = [BASE]
     soup = get_page(BASE)
 
