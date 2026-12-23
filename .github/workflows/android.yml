@@ -1,11 +1,10 @@
-name: Test APK Workflow
-
-on:
+name: Build WWM Redeem APK
+'on':
   workflow_dispatch:
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
-name: Test
-run: echo "Hello WWM"
+      - name: Test workflow
+        run: echo "WWM workflow berhasil"
