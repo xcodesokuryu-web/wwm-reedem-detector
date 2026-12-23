@@ -63,7 +63,30 @@ def main():
     new_codes = found - previous
 
     for code in sorted(new_codes):
-        print("NEW WWM CODE:", code)
+    print("NEW WWM CODE:", code)
+
+if new_codes:
+    import os
+
+    webhook = os.getenv("DISCORD_WEBHOOK")
+
+    if not webhook:
+        raise RuntimeError("Discord webhook belum terhubung!")
+
+    message = (
+        "🎁 **WWM REDEEM CODE TERBARU!**\n\n"
+        + "\n".join(f"🎟️ `{code}`" for code in sorted(new_codes))
+        + "\n\n⚠️ Segera klaim sebelum kedaluwarsa!"
+    )
+
+    response = requests.post(
+        webhook,
+        json={"content": message},
+        timeout=20
+    )
+    response.raise_for_status()
+
+    print("Discord notification sent!")
 
     old["codes"] = sorted(previous | found)
 
