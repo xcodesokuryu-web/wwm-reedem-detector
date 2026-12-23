@@ -5,10 +5,12 @@ import os
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
 
-BASE = "https://www.wherewindsmeetgame.com/"
+NEWS_URL = "https://www.wherewindsmeetgame.com/news/"
 FILE = "codes.json"
 
-headers = {"User-Agent": "Mozilla/5.0"}
+headers = {
+    "User-Agent": "Mozilla/5.0"
+}
 
 def get_page(url):
     response = requests.get(url, headers=headers, timeout=25)
@@ -21,25 +23,33 @@ def main():
     if not webhook:
         raise RuntimeError("Discord webhook tidak ditemukan")
 
-   
+    print("Memeriksa berita resmi WWM...")
 
-    pages = [BASE]
-    soup = get_page(BASE)
+    soup = get_page(NEWS_URL)
+    domain = urlparse(NEWS_URL).netloc
+
+    pages = [NEWS_URL]
 
     for link in soup.find_all("a", href=True):
-        href = urljoin(BASE, link["href"])
-        label = link.get_text(" ", strip=True).lower()
+        url = urljoin(NEWS_URL, link["href"])
 
-        if urlparse(href).netloc == urlparse(BASE).netloc:
-            if "news" in label or "news" in href.lower():
-                if href not in pages:
-                    pages.append(href)
+        if (
+            urlparse(url).netloc == domain
+            and url not in pages
+            and "/news/" in url
+            and url.rstrip("/") != NEWS_URL.rstrip("/")
+        ):
+            pages.append(url)
+
+    pages = pages[:31]
+
+    print("Jumlah halaman diperiksa:", len(pages))
 
     found = set()
 
     pattern = re.compile(
-        r"(?:redeem(?:\s+code)?|exchange\s+code|gift\s+code)"
-        r"[\s\S]{0,120}?\b([A-Z0-9]{6,20})\b",
+        r"(?:redeem\s*code|exchange\s*code|gift\s*code)"
+        r"\s*[:：\-]?\s*([A-Z0-9]{6,20})",
         re.IGNORECASE
     )
 
@@ -48,8 +58,10 @@ def main():
             page = get_page(url)
             content = page.get_text(" ", strip=True)
 
-            for match in pattern.findall(content):
-                found.add(match.upper())
+            matches = pattern.findall(content)
+
+            for code in matches:
+                found.add(code.upper())
 
             print("Checked:", url)
 
@@ -71,7 +83,9 @@ def main():
     if new_codes:
         message = (
             "🎁 **WWM REDEEM CODE TERBARU!**\n\n"
-            + "\n".join(f"🎟️ `{code}`" for code in sorted(new_codes))
+            + "\n".join(
+                f"🎟️ `{code}`" for code in sorted(new_codes)
+            )
         )
 
         response = requests.post(
@@ -80,6 +94,7 @@ def main():
             timeout=20
         )
         response.raise_for_status()
+
         print("Discord notification sent!")
 
     old["codes"] = sorted(previous | found)
