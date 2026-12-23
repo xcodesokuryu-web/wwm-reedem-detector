@@ -53,7 +53,7 @@ def main():
         except Exception as error:
             print("Failed:", url, error)
 
-    try:
+        try:
         with open(FILE, "r", encoding="utf-8") as file:
             old = json.load(file)
     except (FileNotFoundError, json.JSONDecodeError):
@@ -62,7 +62,7 @@ def main():
     previous = set(old.get("codes", []))
     new_codes = found - previous
 
-        for code in sorted(new_codes):
+    for code in sorted(new_codes):
         print("NEW WWM CODE:", code)
 
     if new_codes:
@@ -87,16 +87,6 @@ def main():
         response.raise_for_status()
 
         print("Discord notification sent!")
-    )
-
-    response = requests.post(
-        webhook,
-        json={"content": message},
-        timeout=20
-    )
-    response.raise_for_status()
-
-    print("Discord notification sent!")
 
     old["codes"] = sorted(previous | found)
 
@@ -105,6 +95,5 @@ def main():
 
     print("Monitoring complete.")
     print("New codes:", len(new_codes))
-
 if __name__ == "__main__":
     main()
