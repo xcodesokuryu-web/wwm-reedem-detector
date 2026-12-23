@@ -47,10 +47,9 @@ def main():
 
     found = set()
 
-    pattern = re.compile(
-        r"(?:redeem\s*code|exchange\s*code|gift\s*code)"
-        r"\s*[:：\-]?\s*([A-Z0-9]{6,20})",
-        re.IGNORECASE
+    
+        pattern = re.compile(
+        r"\b[A-Z0-9]{8,16}\b"
     )
 
     for url in pages:
@@ -58,10 +57,11 @@ def main():
             page = get_page(url)
             content = page.get_text(" ", strip=True)
 
-            matches = pattern.findall(content)
+           matches = pattern.findall(content)
 
-            for code in matches:
-                found.add(code.upper())
+for code in matches:
+    if any(char.isdigit() for char in code) and any(char.isalpha() for char in code):
+        found.add(code.upper())
 
             print("Checked:", url)
 
