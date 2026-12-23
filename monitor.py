@@ -1,15 +1,14 @@
 import requests
 import re
 import json
+import os
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlparse
 
 BASE = "https://www.wherewindsmeetgame.com/"
 FILE = "codes.json"
 
-headers = {
-    "User-Agent": "Mozilla/5.0"
-}
+headers = {"User-Agent": "Mozilla/5.0"}
 
 def get_page(url):
     response = requests.get(url, headers=headers, timeout=25)
@@ -18,19 +17,16 @@ def get_page(url):
 
 def main():
     pages = [BASE]
-
     soup = get_page(BASE)
 
     for link in soup.find_all("a", href=True):
         href = urljoin(BASE, link["href"])
         label = link.get_text(" ", strip=True).lower()
 
-        if (
-            urlparse(href).netloc == urlparse(BASE).netloc
-            and ("news" in label or "news" in href.lower())
-        ):
-            if href not in pages:
-                pages.append(href)
+        if urlparse(href).netloc == urlparse(BASE).netloc:
+            if "news" in label or "news" in href.lower():
+                if href not in pages:
+                    pages.append(href)
 
     found = set()
 
@@ -53,7 +49,7 @@ def main():
         except Exception as error:
             print("Failed:", url, error)
 
-        try:
+    try:
         with open(FILE, "r", encoding="utf-8") as file:
             old = json.load(file)
     except (FileNotFoundError, json.JSONDecodeError):
@@ -66,8 +62,6 @@ def main():
         print("NEW WWM CODE:", code)
 
     if new_codes:
-        import os
-
         webhook = os.getenv("DISCORD_WEBHOOK")
 
         if not webhook:
@@ -76,7 +70,6 @@ def main():
         message = (
             "🎁 **WWM REDEEM CODE TERBARU!**\n\n"
             + "\n".join(f"🎟️ `{code}`" for code in sorted(new_codes))
-            + "\n\n⚠️ Segera klaim sebelum kedaluwarsa!"
         )
 
         response = requests.post(
@@ -85,7 +78,6 @@ def main():
             timeout=20
         )
         response.raise_for_status()
-
         print("Discord notification sent!")
 
     old["codes"] = sorted(previous | found)
@@ -95,5 +87,6 @@ def main():
 
     print("Monitoring complete.")
     print("New codes:", len(new_codes))
+
 if __name__ == "__main__":
     main()
